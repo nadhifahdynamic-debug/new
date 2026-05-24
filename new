@@ -1,0 +1,79 @@
+local targetAreaCenter = Vector3.new(100, 0, 100)
+local targetRadius = 50
+local npcTemplate = game.ServerStorage.NPC -- NPC musuh
+local lootTemplate = game.ServerStorage.Loot -- loot
+local spawnInterval = 20
+
+-- Spawn NPC otomatis
+coroutine.wrap(function()
+    while true do
+        wait(spawnInterval)
+        local npc = npcTemplate:Clone()
+        npc.Parent = workspace
+        local randPos = targetAreaCenter + Vector3.new(math.random(-targetRadius, targetRadius), 0, math.random(-targetRadius, targetRadius))
+        npc:SetPrimaryPartCFrame(CFrame.new(randPos))
+    end
+end)()
+
+-- Auto attack dan loot
+coroutine.wrap(function()
+    while true do
+        wait(1)
+        for _, npc in pairs(workspace:GetChildren()) do
+            if npc.Name == "NPC" and (npc.PrimaryPart.Position - targetAreaCenter).magnitude <= targetRadius then
+                -- Simulasi attack
+                if npc:FindFirstChild("Humanoid") then
+                    npc.Humanoid:TakeDamage(10)
+                end
+                if npc.Humanoid.Health <= 0 then
+                    -- Spawn loot
+                    local loot = lootTemplate:Clone()
+                    loot.Parent = workspace
+                    loot.Position = npc.PrimaryPart.Position
+                end
+            end
+        end
+        -- Ngumpulin loot otomatis
+        for _, loot in pairs(workspace:GetChildren()) do
+            if loot.Name == "Loot" then
+                loot.Parent = game.Players.LocalPlayer.Backpack
+            end
+        end
+    end
+end)()
+  local function highlightCharacter(character, color)
+    for _, part in pairs(character:GetChildren()) do
+        if part:IsA("BasePart") then
+            local highlight = Instance.new("Highlight")
+            highlight.Adornee = part
+            highlight.FillColor = color
+            highlight.OutlineColor = color
+            highlight.Parent = part
+        end
+    end
+end
+
+local killer = workspace:FindFirstChild("Killer") -- ganti sesuai nama
+local player = game.Players.LocalPlayer.Character
+
+if killer then
+    highlightCharacter(killer, Color3.fromRGB(255, 0, 0))
+end
+if player then
+    highlightCharacter(player, Color3.fromRGB(0, 0, 255))
+end
+  local premiumPlayers = {
+    ["Player1"] = true,
+    ["Player2"] = true,
+}
+
+game.Players.PlayerAdded:Connect(function(player)
+    if premiumPlayers[player.Name] then
+        local backpack = player:FindFirstChild("Backpack")
+        if backpack then
+            local premiumItem = game.ServerStorage.PremiumSword:Clone()
+            premiumItem.Parent = backpack
+        end
+        print(player.Name .. " sudah jadi premium!")
+    end
+end)
